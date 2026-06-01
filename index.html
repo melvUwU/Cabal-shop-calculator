@@ -1,0 +1,829 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Shop Calculator</title>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>💎</text></svg>" />
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: 'Segoe UI', system-ui, sans-serif;
+      background: #0f1117;
+      color: #e2e8f0;
+      min-height: 100vh;
+      padding: 24px 16px 48px;
+    }
+
+    h1 {
+      text-align: center;
+      font-size: 1.6rem;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      margin-bottom: 32px;
+      color: #f8fafc;
+    }
+
+    h1 span {
+      background: linear-gradient(90deg, #a78bfa, #60a5fa);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .wrapper {
+      max-width: 760px;
+      margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+      gap: 32px;
+    }
+
+    /* ── Section Card ── */
+    .card {
+      background: #1e2130;
+      border: 1px solid #2d3148;
+      border-radius: 16px;
+      padding: 28px 24px;
+    }
+
+    .card-header {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 24px;
+    }
+
+    .card-icon {
+      width: 40px;
+      height: 40px;
+      border-radius: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.2rem;
+      flex-shrink: 0;
+    }
+
+    .icon-gem     { background: linear-gradient(135deg, #7c3aed, #4f46e5); }
+    .icon-coin    { background: linear-gradient(135deg, #d97706, #f59e0b); }
+    .icon-bonus   { background: linear-gradient(135deg, #059669, #10b981); }
+    .icon-celest  { background: linear-gradient(135deg, #0369a1, #38bdf8); }
+
+    .card-title {
+      font-size: 1.15rem;
+      font-weight: 700;
+      color: #f1f5f9;
+    }
+
+    .card-subtitle {
+      font-size: 0.8rem;
+      color: #64748b;
+      margin-top: 2px;
+    }
+
+    /* ── Form Groups ── */
+    .section-label {
+      font-size: 0.7rem;
+      font-weight: 700;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: #475569;
+      margin-bottom: 12px;
+    }
+
+    .field-group {
+      background: #161824;
+      border: 1px solid #252840;
+      border-radius: 12px;
+      padding: 16px;
+      margin-bottom: 16px;
+    }
+
+    .field-row {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(160px, 1fr));
+      gap: 12px;
+    }
+
+    .field-row.wide {
+      grid-template-columns: 1fr;
+    }
+
+    label {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      font-size: 0.75rem;
+      font-weight: 600;
+      color: #94a3b8;
+      margin-bottom: 6px;
+      white-space: nowrap;
+    }
+
+    .optional-tag {
+      display: inline-block;
+      font-size: 0.62rem;
+      font-weight: 500;
+      color: #475569;
+      background: #1e2130;
+      border: 1px solid #2d3148;
+      border-radius: 4px;
+      padding: 1px 6px;
+      margin-left: 6px;
+      vertical-align: middle;
+      line-height: 1.6;
+      white-space: nowrap;
+    }
+
+    input[type="text"],
+    input[type="number"] {
+      width: 100%;
+      background: #0f1117;
+      border: 1px solid #2d3148;
+      border-radius: 8px;
+      padding: 9px 12px;
+      font-size: 0.9rem;
+      color: #e2e8f0;
+      transition: border-color 0.2s, box-shadow 0.2s;
+      outline: none;
+    }
+
+    input[type="number"] { -moz-appearance: textfield; }
+    input[type="number"]::-webkit-outer-spin-button,
+    input[type="number"]::-webkit-inner-spin-button { -webkit-appearance: none; }
+
+    input:focus {
+      border-color: #6366f1;
+      box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.15);
+    }
+
+    /* ── Divider ── */
+    .divider {
+      height: 1px;
+      background: #252840;
+      margin: 20px 0;
+    }
+
+    /* ── Buttons ── */
+    .btn-row {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    button {
+      border: none;
+      border-radius: 9px;
+      padding: 10px 20px;
+      font-size: 0.875rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: opacity 0.15s, transform 0.1s;
+    }
+
+    button:active { transform: scale(0.97); }
+
+    .btn-calc {
+      background: linear-gradient(135deg, #6366f1, #8b5cf6);
+      color: #fff;
+      flex: 1;
+    }
+
+    .btn-calc-wallet {
+      background: linear-gradient(135deg, #d97706, #f59e0b);
+      color: #fff;
+      flex: 1;
+    }
+
+    .btn-calc-bonus {
+      background: linear-gradient(135deg, #059669, #10b981);
+      color: #fff;
+      flex: 1;
+    }
+
+    .btn-calc-celest {
+      background: linear-gradient(135deg, #0369a1, #38bdf8);
+      color: #fff;
+      flex: 1;
+    }
+
+    .btn-reset {
+      background: #1e2130;
+      border: 1px solid #2d3148;
+      color: #94a3b8;
+    }
+
+    button:hover { opacity: 0.88; }
+
+    /* ── Results ── */
+    .results {
+      display: none;
+      margin-top: 20px;
+      animation: fadeIn 0.3s ease;
+    }
+
+    .results.visible { display: block; }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(6px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+
+    .result-card {
+      background: #161824;
+      border: 1px solid #252840;
+      border-radius: 12px;
+      padding: 16px 18px;
+      margin-bottom: 12px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .result-card::before {
+      content: '';
+      position: absolute;
+      left: 0; top: 0; bottom: 0;
+      width: 3px;
+      border-radius: 3px 0 0 3px;
+    }
+
+    .result-card.gem::before    { background: linear-gradient(#7c3aed, #4f46e5); }
+    .result-card.coin::before   { background: linear-gradient(#d97706, #f59e0b); }
+    .result-card.bonus::before  { background: linear-gradient(#059669, #10b981); }
+    .result-card.celest::before { background: linear-gradient(#0369a1, #38bdf8); }
+
+    .result-product {
+      font-size: 0.8rem;
+      font-weight: 700;
+      color: #64748b;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      margin-bottom: 10px;
+    }
+
+    .result-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+      gap: 10px;
+    }
+
+    .result-item {}
+
+    .result-item-label {
+      font-size: 0.72rem;
+      color: #475569;
+      margin-bottom: 3px;
+    }
+
+    .result-item-value {
+      font-size: 1.15rem;
+      font-weight: 700;
+      color: #f1f5f9;
+    }
+
+    .result-item-value.positive { color: #34d399; }
+    .result-item-value.neutral  { color: #60a5fa; }
+    .result-item-value.warning  { color: #fbbf24; }
+    .result-item-value.green    { color: #10b981; }
+    .result-item-value.sky      { color: #38bdf8; }
+
+    /* history list */
+    .history-title {
+      font-size: 0.7rem;
+      font-weight: 700;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: #475569;
+      margin-bottom: 10px;
+    }
+
+    /* ── Responsive ── */
+    @media (max-width: 480px) {
+      .card { padding: 20px 16px; }
+      .field-row { grid-template-columns: 1fr; }
+      .result-grid { grid-template-columns: 1fr 1fr; }
+    }
+  </style>
+</head>
+<body>
+
+<h1>🛒 <span>Shop Calculator</span></h1>
+
+<div class="wrapper">
+
+  <!-- ══════════════════════════════════════
+       SECTION 1 — Main Shop
+  ══════════════════════════════════════ -->
+  <div class="card">
+    <div class="card-header">
+      <div class="card-icon icon-gem">💎</div>
+      <div>
+        <div class="card-title">Main Shop Calculator</div>
+        <div class="card-subtitle">Leaf Gem · Ark Gem · Experience</div>
+      </div>
+    </div>
+
+    <div class="section-label">Current Balances</div>
+    <div class="field-group">
+      <div class="field-row">
+        <div>
+          <label>🍃 Current Leaf Gem</label>
+          <input type="number" id="cur-lg" placeholder="e.g. 100" min="0" />
+        </div>
+        <div>
+          <label>🔮 Current Ark Gem</label>
+          <input type="number" id="cur-ag" placeholder="e.g. 200" min="0" />
+        </div>
+        <div>
+          <label>⭐ Current EXP</label>
+          <input type="number" id="cur-exp" placeholder="e.g. 500" min="0" />
+        </div>
+      </div>
+    </div>
+
+    <div class="section-label">Product Details</div>
+    <div class="field-group">
+      <div class="field-row wide" style="margin-bottom:12px;">
+        <div>
+          <label>📦 Product Name</label>
+          <input type="text" id="gem-name" placeholder="Enter product name" />
+        </div>
+      </div>
+      <div class="field-row">
+        <div>
+          <label>🍃 Receive Leaf Gem</label>
+          <input type="number" id="recv-lg" placeholder="e.g. 50" min="0" />
+        </div>
+        <div>
+          <label>🔮 Receive Ark Gem</label>
+          <input type="number" id="recv-ag" placeholder="e.g. 30" min="0" />
+        </div>
+        <div>
+          <label>⭐ Receive EXP</label>
+          <input type="number" id="recv-exp" placeholder="e.g. 30" min="0" />
+        </div>
+      </div>
+    </div>
+
+    <div class="btn-row">
+      <button class="btn-calc" onclick="calcGem()">Calculate</button>
+      <button class="btn-reset" onclick="resetGem()">Reset</button>
+    </div>
+
+    <div class="results" id="gem-results">
+      <div class="divider"></div>
+      <div class="history-title">Results</div>
+      <div id="gem-history"></div>
+    </div>
+  </div>
+
+
+  <!-- ══════════════════════════════════════
+       SECTION 2 — Wallet Points
+  ══════════════════════════════════════ -->
+  <div class="card">
+    <div class="card-header">
+      <div class="card-icon icon-coin">💰</div>
+      <div>
+        <div class="card-title">Wallet Point Calculator</div>
+        <div class="card-subtitle">Track your spending balance</div>
+      </div>
+    </div>
+
+    <div class="section-label">Current Balance</div>
+    <div class="field-group">
+      <div class="field-row">
+        <div>
+          <label>💳 Current Wallet Point</label>
+          <input type="number" id="cur-wp" placeholder="e.g. 1000" min="0" />
+        </div>
+      </div>
+    </div>
+
+    <div class="section-label">Product Details</div>
+    <div class="field-group">
+      <div class="field-row wide" style="margin-bottom:12px;">
+        <div>
+          <label>📦 Product Name</label>
+          <input type="text" id="wp-name" placeholder="Enter product name" />
+        </div>
+      </div>
+      <div class="field-row">
+        <div>
+          <label>💳 Paid Wallet Point</label>
+          <input type="number" id="paid-wp" placeholder="e.g. 300" min="0" />
+        </div>
+      </div>
+    </div>
+
+    <div class="btn-row">
+      <button class="btn-calc-wallet" onclick="calcWallet()">Calculate</button>
+      <button class="btn-reset" onclick="resetWallet()">Reset</button>
+    </div>
+
+    <div class="results" id="wp-results">
+      <div class="divider"></div>
+      <div class="history-title">Results</div>
+      <div id="wp-history"></div>
+    </div>
+  </div>
+
+
+  <!-- ══════════════════════════════════════
+       SECTION 3 — Bonus Shop
+  ══════════════════════════════════════ -->
+  <div class="card">
+    <div class="card-header">
+      <div class="card-icon icon-bonus">🌿</div>
+      <div>
+        <div class="card-title">Bonus Shop Calculator</div>
+        <div class="card-subtitle">Leaf Gem · Wallet Point (optional)</div>
+      </div>
+    </div>
+
+    <div class="section-label">Current Balances</div>
+    <div class="field-group">
+      <div class="field-row">
+        <div>
+          <label>🍃 Current Leaf Gem</label>
+          <input type="number" id="bonus-cur-lg" placeholder="e.g. 500" min="0" />
+        </div>
+        <div>
+          <label>💳 Current Wallet Point <span class="optional-tag">Optional</span></label>
+          <input type="number" id="bonus-cur-wp" placeholder="e.g. 1000" min="0" />
+        </div>
+      </div>
+    </div>
+
+    <div class="section-label">Product Details</div>
+    <div class="field-group">
+      <div class="field-row wide" style="margin-bottom:12px;">
+        <div>
+          <label>📦 Product Name</label>
+          <input type="text" id="bonus-name" placeholder="Enter product name" />
+        </div>
+      </div>
+      <div class="field-row">
+        <div>
+          <label>🍃 Paid Leaf Gem</label>
+          <input type="number" id="bonus-paid-lg" placeholder="e.g. 120" min="0" />
+        </div>
+        <div>
+          <label>💳 Paid Wallet Point <span class="optional-tag">Optional</span></label>
+          <input type="number" id="bonus-paid-wp" placeholder="e.g. 200" min="0" />
+        </div>
+      </div>
+    </div>
+
+    <div class="btn-row">
+      <button class="btn-calc-bonus" onclick="calcBonus()">Calculate</button>
+      <button class="btn-reset" onclick="resetBonus()">Reset</button>
+    </div>
+
+    <div class="results" id="bonus-results">
+      <div class="divider"></div>
+      <div class="history-title">Results</div>
+      <div id="bonus-history"></div>
+    </div>
+  </div>
+
+
+  <!-- ══════════════════════════════════════
+       SECTION 4 — Celestial Shop
+  ══════════════════════════════════════ -->
+  <div class="card">
+    <div class="card-header">
+      <div class="card-icon icon-celest">✨</div>
+      <div>
+        <div class="card-title">Celestial Shop Calculator</div>
+        <div class="card-subtitle">Ark Gem · Wallet Point (optional)</div>
+      </div>
+    </div>
+
+    <div class="section-label">Current Balances</div>
+    <div class="field-group">
+      <div class="field-row">
+        <div>
+          <label>🔮 Current Ark Gem</label>
+          <input type="number" id="celest-cur-ag" placeholder="e.g. 2000" min="0" />
+        </div>
+        <div>
+          <label>💳 Current Wallet Point <span class="optional-tag">Optional</span></label>
+          <input type="number" id="celest-cur-wp" placeholder="e.g. 1000" min="0" />
+        </div>
+      </div>
+    </div>
+
+    <div class="section-label">Product Details</div>
+    <div class="field-group">
+      <div class="field-row wide" style="margin-bottom:12px;">
+        <div>
+          <label>📦 Product Name</label>
+          <input type="text" id="celest-name" placeholder="Enter product name" />
+        </div>
+      </div>
+      <div class="field-row">
+        <div>
+          <label>🔮 Paid Ark Gem</label>
+          <input type="number" id="celest-paid-ag" placeholder="e.g. 500" min="0" />
+        </div>
+        <div>
+          <label>💳 Paid Wallet Point <span class="optional-tag">Optional</span></label>
+          <input type="number" id="celest-paid-wp" placeholder="e.g. 250" min="0" />
+        </div>
+      </div>
+    </div>
+
+    <div class="btn-row">
+      <button class="btn-calc-celest" onclick="calcCelest()">Calculate</button>
+      <button class="btn-reset" onclick="resetCelest()">Reset</button>
+    </div>
+
+    <div class="results" id="celest-results">
+      <div class="divider"></div>
+      <div class="history-title">Results</div>
+      <div id="celest-history"></div>
+    </div>
+  </div>
+
+</div><!-- /wrapper -->
+
+<script>
+  /* ── helpers ── */
+  function val(id) {
+    const v = parseFloat(document.getElementById(id).value);
+    return isNaN(v) ? 0 : v;
+  }
+  function hasVal(id) {
+    return document.getElementById(id).value.trim() !== '';
+  }
+  function txt(id) {
+    return document.getElementById(id).value.trim() || '—';
+  }
+  function fmt(n) {
+    return n.toLocaleString();
+  }
+  function colorVal(n) {
+    return n < 0 ? 'color:#f87171' : '';
+  }
+
+  /* ════════════════════════════
+     SECTION 1 — Main Shop
+  ════════════════════════════ */
+  let gemState = null;
+
+  function calcGem() {
+    let baseLG, baseAG, baseEXP;
+    if (gemState === null) {
+      baseLG  = val('cur-lg');
+      baseAG  = val('cur-ag');
+      baseEXP = val('cur-exp');
+    } else {
+      baseLG  = gemState.lg;
+      baseAG  = gemState.ag;
+      baseEXP = gemState.exp;
+    }
+
+    const recvLG  = val('recv-lg');
+    const recvAG  = val('recv-ag');
+    const recvEXP = val('recv-exp');
+    const name    = txt('gem-name');
+
+    const outLG  = baseLG  + recvLG;
+    const outAG  = baseAG  + recvAG;
+    const outEXP = baseEXP + recvEXP;
+
+    gemState = { lg: outLG, ag: outAG, exp: outEXP };
+
+    // Update Current Balance fields with the new totals
+    document.getElementById('cur-lg').value  = outLG;
+    document.getElementById('cur-ag').value  = outAG;
+    document.getElementById('cur-exp').value = outEXP;
+
+    const card = document.createElement('div');
+    card.className = 'result-card gem';
+    card.innerHTML = `
+      <div class="result-product">📦 ${name}</div>
+      <div class="result-grid">
+        <div class="result-item">
+          <div class="result-item-label">🍃 Output Leaf Gem</div>
+          <div class="result-item-value positive">${fmt(outLG)}</div>
+        </div>
+        <div class="result-item">
+          <div class="result-item-label">🔮 Output Ark Gem</div>
+          <div class="result-item-value neutral">${fmt(outAG)}</div>
+        </div>
+        <div class="result-item">
+          <div class="result-item-label">⭐ Output EXP</div>
+          <div class="result-item-value warning">${fmt(outEXP)}</div>
+        </div>
+      </div>`;
+
+    document.getElementById('gem-history').prepend(card);
+    document.getElementById('gem-results').classList.add('visible');
+    ['gem-name','recv-lg','recv-ag','recv-exp'].forEach(id => {
+      document.getElementById(id).value = '';
+    });
+  }
+
+  function resetGem() {
+    ['cur-lg','cur-ag','cur-exp','gem-name','recv-lg','recv-ag','recv-exp']
+      .forEach(id => { document.getElementById(id).value = ''; });
+    document.getElementById('gem-history').innerHTML = '';
+    document.getElementById('gem-results').classList.remove('visible');
+    gemState = null;
+  }
+
+  /* ════════════════════════════
+     SECTION 2 — Wallet Points
+  ════════════════════════════ */
+  let wpBalance = null;
+
+  function calcWallet() {
+    const paidWP = val('paid-wp');
+    const name   = txt('wp-name');
+    const base   = wpBalance === null ? val('cur-wp') : wpBalance;
+    const balance = base - paidWP;
+    wpBalance = balance;
+
+    // Update Current Wallet Point field with new balance
+    document.getElementById('cur-wp').value = balance;
+
+    const card = document.createElement('div');
+    card.className = 'result-card coin';
+    card.innerHTML = `
+      <div class="result-product">📦 ${name}</div>
+      <div class="result-grid">
+        <div class="result-item">
+          <div class="result-item-label">💳 Paid</div>
+          <div class="result-item-value" style="color:#f87171">− ${fmt(paidWP)}</div>
+        </div>
+        <div class="result-item">
+          <div class="result-item-label">💰 Remaining Balance</div>
+          <div class="result-item-value warning" style="${colorVal(balance)}">${fmt(balance)}</div>
+        </div>
+      </div>`;
+
+    document.getElementById('wp-history').prepend(card);
+    document.getElementById('wp-results').classList.add('visible');
+    ['wp-name','paid-wp'].forEach(id => { document.getElementById(id).value = ''; });
+  }
+
+  function resetWallet() {
+    ['cur-wp','wp-name','paid-wp'].forEach(id => { document.getElementById(id).value = ''; });
+    document.getElementById('wp-history').innerHTML = '';
+    document.getElementById('wp-results').classList.remove('visible');
+    wpBalance = null;
+  }
+
+  /* ════════════════════════════
+     SECTION 3 — Bonus Shop
+  ════════════════════════════ */
+  let bonusState = null; // { lg, wp, hasWp }
+
+  function calcBonus() {
+    const name     = txt('bonus-name');
+    const paidLG   = val('bonus-paid-lg');
+    const paidWP   = val('bonus-paid-wp');
+    const usedWP   = hasVal('bonus-paid-wp') && paidWP !== 0;
+
+    let baseLG, baseWP, trackWP;
+
+    if (bonusState === null) {
+      baseLG   = val('bonus-cur-lg');
+      baseWP   = val('bonus-cur-wp');
+      // Track wallet if the user entered a starting wallet value OR is paying with wallet now
+      trackWP  = hasVal('bonus-cur-wp') || usedWP;
+    } else {
+      baseLG   = bonusState.lg;
+      baseWP   = bonusState.wp;
+      trackWP  = bonusState.hasWp || usedWP;
+    }
+
+    const outLG = baseLG - paidLG;
+    const outWP = baseWP - paidWP;
+
+    bonusState = { lg: outLG, wp: outWP, hasWp: trackWP };
+
+    // Update Current Balance fields with new totals
+    document.getElementById('bonus-cur-lg').value = outLG;
+    if (trackWP) document.getElementById('bonus-cur-wp').value = outWP;
+
+    let wpHtml = '';
+    if (trackWP) {
+      wpHtml = `
+        <div class="result-item">
+          <div class="result-item-label">💳 Wallet Point Balance</div>
+          <div class="result-item-value warning" style="${colorVal(outWP)}">${fmt(outWP)}</div>
+        </div>`;
+    }
+
+    const card = document.createElement('div');
+    card.className = 'result-card bonus';
+    card.innerHTML = `
+      <div class="result-product">📦 ${name}</div>
+      <div class="result-grid">
+        <div class="result-item">
+          <div class="result-item-label">🍃 Leaf Gem Balance</div>
+          <div class="result-item-value green" style="${colorVal(outLG)}">${fmt(outLG)}</div>
+        </div>
+        ${wpHtml}
+      </div>`;
+
+    document.getElementById('bonus-history').prepend(card);
+    document.getElementById('bonus-results').classList.add('visible');
+    ['bonus-name','bonus-paid-lg','bonus-paid-wp'].forEach(id => { document.getElementById(id).value = ''; });
+  }
+
+  function resetBonus() {
+    ['bonus-cur-lg','bonus-cur-wp','bonus-name','bonus-paid-lg','bonus-paid-wp']
+      .forEach(id => { document.getElementById(id).value = ''; });
+    document.getElementById('bonus-history').innerHTML = '';
+    document.getElementById('bonus-results').classList.remove('visible');
+    bonusState = null;
+  }
+
+  /* ════════════════════════════
+     SECTION 4 — Celestial Shop
+  ════════════════════════════ */
+  let celestState = null; // { ag, wp, hasWp }
+
+  function calcCelest() {
+    const name   = txt('celest-name');
+    const paidAG = val('celest-paid-ag');
+    const paidWP = val('celest-paid-wp');
+    const usedWP = hasVal('celest-paid-wp') && paidWP !== 0;
+
+    let baseAG, baseWP, trackWP;
+
+    if (celestState === null) {
+      baseAG  = val('celest-cur-ag');
+      baseWP  = val('celest-cur-wp');
+      trackWP = hasVal('celest-cur-wp') || usedWP;
+    } else {
+      baseAG  = celestState.ag;
+      baseWP  = celestState.wp;
+      trackWP = celestState.hasWp || usedWP;
+    }
+
+    const outAG = baseAG - paidAG;
+    const outWP = baseWP - paidWP;
+
+    celestState = { ag: outAG, wp: outWP, hasWp: trackWP };
+
+    // Update Current Balance fields with new totals
+    document.getElementById('celest-cur-ag').value = outAG;
+    if (trackWP) document.getElementById('celest-cur-wp').value = outWP;
+
+    let wpHtml = '';
+    if (trackWP) {
+      wpHtml = `
+        <div class="result-item">
+          <div class="result-item-label">💳 Wallet Point Balance</div>
+          <div class="result-item-value warning" style="${colorVal(outWP)}">${fmt(outWP)}</div>
+        </div>`;
+    }
+
+    const card = document.createElement('div');
+    card.className = 'result-card celest';
+    card.innerHTML = `
+      <div class="result-product">📦 ${name}</div>
+      <div class="result-grid">
+        <div class="result-item">
+          <div class="result-item-label">🔮 Ark Gem Balance</div>
+          <div class="result-item-value sky" style="${colorVal(outAG)}">${fmt(outAG)}</div>
+        </div>
+        ${wpHtml}
+      </div>`;
+
+    document.getElementById('celest-history').prepend(card);
+    document.getElementById('celest-results').classList.add('visible');
+    ['celest-name','celest-paid-ag','celest-paid-wp'].forEach(id => { document.getElementById(id).value = ''; });
+  }
+
+  function resetCelest() {
+    ['celest-cur-ag','celest-cur-wp','celest-name','celest-paid-ag','celest-paid-wp']
+      .forEach(id => { document.getElementById(id).value = ''; });
+    document.getElementById('celest-history').innerHTML = '';
+    document.getElementById('celest-results').classList.remove('visible');
+    celestState = null;
+  }
+
+  /* ── Enter key support ── */
+  document.addEventListener('keydown', e => {
+    if (e.key !== 'Enter') return;
+    const id = document.activeElement?.id;
+    if (!id) return;
+    const gemIds    = ['cur-lg','cur-ag','cur-exp','gem-name','recv-lg','recv-ag','recv-exp'];
+    const wpIds     = ['cur-wp','wp-name','paid-wp'];
+    const bonusIds  = ['bonus-cur-lg','bonus-cur-wp','bonus-name','bonus-paid-lg','bonus-paid-wp'];
+    const celestIds = ['celest-cur-ag','celest-cur-wp','celest-name','celest-paid-ag','celest-paid-wp'];
+    if (gemIds.includes(id))    calcGem();
+    if (wpIds.includes(id))     calcWallet();
+    if (bonusIds.includes(id))  calcBonus();
+    if (celestIds.includes(id)) calcCelest();
+  });
+</script>
+</body>
+</html>
